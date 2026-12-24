@@ -1,0 +1,12 @@
+{
+  "name": "mot-de-passe-app",
+  "version": "1.0.0",
+  "description": "Application mobile du jeu télévisé Mot de Passe (mode soirée à voix haute sur un seul téléphone)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
