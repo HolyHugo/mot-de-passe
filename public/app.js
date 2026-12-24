@@ -20,6 +20,7 @@
   // ================= CONFIGURATION =================
   const config = {
     partySubmode: 'tv', // 'tv' | 'duo'
+    difficulty: 'tv', // 'easy' | 'tv' | 'hard'
     wordCount: 5, // configurable 1..30 (défaut TV : 5 mots)
     tvDuration: 30,
     tvPasses: 1,
@@ -102,6 +103,24 @@
   }
 
   // ================= TIRAGE DES MOTS =================
+  function getActiveDifficultyLevels() {
+    if (config.difficulty === 'easy') return [1];
+    if (config.difficulty === 'hard') return [2, 3];
+    return [1, 2, 3];
+  }
+
+  function resolveRoundLevel(role, defaultLevel) {
+    if (config.difficulty === 'easy') return 1;
+    if (config.difficulty === 'hard') {
+      if (role === 'stage1') return 2;
+      if (role === 'stage2' || role === 'pyramid') return 3;
+      return [2, 3];
+    }
+    // Classique TV
+    if (role === 'duo') return [1, 2];
+    return defaultLevel;
+  }
+
   function drawPartyWords(count, preferredLevel) {
     const usedSet = new Set(usedPartyKeys);
     const bank = window.WORD_BANK || [];
@@ -110,7 +129,11 @@
         ? bank
         : bank.filter((item) => item.category === config.category);
 
-    const matchLevel = (list, lvl) => (lvl ? list.filter((item) => item.level === lvl) : list);
+    const matchLevel = (list, lvl) => {
+      if (!lvl) return list;
+      if (Array.isArray(lvl)) return list.filter((item) => lvl.includes(item.level));
+      return list.filter((item) => item.level === lvl);
+    };
 
     let candidates = matchLevel(byCategory, preferredLevel).filter(
       (item) => !usedSet.has(normalizeKey(item.word))
@@ -162,15 +185,25 @@
 
   function updateWordCounters() {
     const bank = window.WORD_BANK || [];
-    const filtered =
-      config.category === 'all'
-        ? bank
-        : bank.filter((w) => w.category === config.category);
+    const allowedLevels = getActiveDifficultyLevels();
+    const filtered = bank.filter(
+      (w) =>
+        (config.category === 'all' || w.category === config.category) &&
+        allowedLevels.includes(w.level)
+    );
     const usedSet = new Set(usedPartyKeys);
     const remaining = filtered.filter((w) => !usedSet.has(normalizeKey(w.word))).length;
 
+    const descMap = {
+      easy: '100 % mots courants',
+      tv: 'Mots TV progressifs',
+      hard: 'Vocabulaire exigeant',
+    };
+    const descEl = $('difficulty-desc');
+    if (descEl) descEl.textContent = descMap[config.difficulty] || descMap.tv;
+
     $('home-word-count').textContent = `${remaining} / ${filtered.length} mots prêts`;
-    $('bank-status-text').textContent = `${bank.length} mots français · ${usedPartyKeys.length} déjà tirés`;
+    $('bank-status-text').textContent = `${bank.length} mots français grand public · ${usedPartyKeys.length} déjà tirés`;
   }
 
   function updateRecordBanner() {
@@ -274,6 +307,9 @@
           if (settingKey === 'quickFormat') {
             $('row-quick-duration').classList.toggle('hidden', config.quickFormat !== 'express');
           }
+          if (settingKey === 'difficulty') {
+            updateWordCounters();
+          }
           syncStartButtonLabel();
         });
       });
@@ -365,14 +401,16 @@
     const motPlural = wc > 1 ? 'mots' : 'mot';
 
     if (config.partySubmode === 'tv') {
+      const lvl1 = resolveRoundLevel('stage1', 1);
+      const lvl2 = resolveRoundLevel('stage2', 2);
       const queue = [];
       for (let p = 1; p <= config.tvPasses; p++) {
-        queue.push({ stage: 1, passNum: p, team: 'A', ptsPerWord: 1, level: 1, wordCount: wc, duration: config.tvDuration });
-        queue.push({ stage: 1, passNum: p, team: 'B', ptsPerWord: 1, level: 1, wordCount: wc, duration: config.tvDuration });
+        queue.push({ stage: 1, passNum: p, team: 'A', ptsPerWord: 1, level: lvl1, wordCount: wc, duration: config.tvDuration });
+        queue.push({ stage: 1, passNum: p, team: 'B', ptsPerWord: 1, level: lvl1, wordCount: wc, duration: config.tvDuration });
       }
       for (let p = 1; p <= config.tvPasses; p++) {
-        queue.push({ stage: 2, passNum: p, team: 'A', ptsPerWord: 2, level: 2, wordCount: wc, duration: config.tvDuration });
-        queue.push({ stage: 2, passNum: p, team: 'B', ptsPerWord: 2, level: 2, wordCount: wc, duration: config.tvDuration });
+        queue.push({ stage: 2, passNum: p, team: 'A', ptsPerWord: 2, level: lvl2, wordCount: wc, duration: config.tvDuration });
+        queue.push({ stage: 2, passNum: p, team: 'B', ptsPerWord: 2, level: lvl2, wordCount: wc, duration: config.tvDuration });
       }
 
       match = {
@@ -421,7 +459,7 @@
           duration: config.quickDuration,
           ptsLabel: `${wc} ${motPlural}`,
           ptsPerWord: 1,
-          level: 1,
+          level: resolveRoundLevel('duo', 1),
         });
       }
     }
@@ -1063,7 +1101,7 @@
       duration: 60,
       ptsLabel: lvl.label,
       ptsPerWord: 1,
-      level: lvl.level,
+      level: resolveRoundLevel('pyramid', lvl.level),
     });
   }
 

@@ -1,6 +1,6 @@
 // Service Worker Mot de Passe — fonctionnement 100 % hors-ligne sur téléphone
 
-const CACHE_NAME = 'mot-de-passe-v5';
+const CACHE_NAME = 'mot-de-passe-v6';
 const ASSETS = [
   './',
   './index.html',
