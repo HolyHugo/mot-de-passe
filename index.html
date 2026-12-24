@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#081428" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mot de Passe" />
+  <meta name="description" content="Application mobile du jeu télévisé Mot de Passe (France 2) : Mode Soirée à voix haute sur un seul téléphone, 100 % tactile." />
+  <title>Mot de Passe — Mode Soirée</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Barre supérieure persistante -->
+    <header class="topbar" id="topbar">
+      <button type="button" class="brand-btn" id="btn-home" aria-label="Retour à l'accueil">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-text">
+          <span class="brand-title">MOT DE PASSE</span>
+          <span class="brand-sub" id="topbar-context">Mode Soirée</span>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="Activer ou couper le son" title="Son du plateau">
+          <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-rules" aria-label="Vraies règles du jeu" title="Règles officielles">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-stage">
+      <!-- ==================== ÉCRAN 1 : ACCUEIL MODE SOIRÉE ==================== -->
+      <section class="screen active" id="screen-home" aria-label="Accueil Mode Soirée">
+        <div class="hero-block">
+          <div class="hero-lights" aria-hidden="true">
+            <span class="light is-found"></span>
+            <span class="light is-found"></span>
+            <span class="light is-gold"></span>
+            <span class="light"></span>
+            <span class="light"></span>
+          </div>
+          <h1>Mot de Passe</h1>
+          <p class="hero-lead">Mode Soirée à voix haute sur un seul téléphone : lisez le mot tiré au hasard, donnez un seul indice et validez d'un tap.</p>
+        </div>
+
+        <!-- Formules de soirée -->
+        <div class="mode-switch" role="tablist" aria-label="Formule de soirée">
+          <button type="button" class="mode-tab active" data-submode="tv" role="tab" aria-selected="true" id="tab-party-tv">
+            <span class="mode-tab-title">Émission TV</span>
+            <span class="mode-tab-desc">2 équipes + Grande Finale</span>
+          </button>
+          <button type="button" class="mode-tab" data-submode="duo" role="tab" aria-selected="false" id="tab-party-duo">
+            <span class="mode-tab-title">Duo libre</span>
+            <span class="mode-tab-desc">1 équipe · Série ou Pyramide</span>
+          </button>
+        </div>
+
+        <!-- Options Émission TV (2 équipes) -->
+        <div class="config-panel" id="panel-party-tv">
+          <div class="setting-row">
+            <span class="setting-label">Chrono par série</span>
+            <div class="segmented" data-setting="tvDuration" role="group" aria-label="Durée manche TV">
+              <button type="button" class="seg-btn active" data-value="30">30 s (TV)</button>
+              <button type="button" class="seg-btn" data-value="45">45 s</button>
+              <button type="button" class="seg-btn" data-value="60">60 s</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">Qualifications avant la Finale</span>
+            <div class="segmented" data-setting="tvPasses" role="group" aria-label="Nombre de passages">
+              <button type="button" class="seg-btn active" data-value="1">2 manches (1× / équipe)</button>
+              <button type="button" class="seg-btn" data-value="2">4 passages (complet)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options Duo libre (1 équipe) -->
+        <div class="config-panel hidden" id="panel-party-duo">
+          <div class="setting-row">
+            <span class="setting-label">Format Duo</span>
+            <div class="segmented" data-setting="quickFormat" role="group" aria-label="Format Duo">
+              <button type="button" class="seg-btn active" data-value="express">Série libre</button>
+              <button type="button" class="seg-btn" data-value="pyramid">Pyramide Finale €</button>
+            </div>
+          </div>
+
+          <div class="setting-row" id="row-quick-duration">
+            <span class="setting-label">Chrono</span>
+            <div class="segmented" data-setting="quickDuration" role="group" aria-label="Durée Duo">
+              <button type="button" class="seg-btn active" data-value="30">30 s</button>
+              <button type="button" class="seg-btn" data-value="45">45 s</button>
+              <button type="button" class="seg-btn" data-value="60">60 s</button>
+              <button type="button" class="seg-btn" data-value="90">90 s</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nombre de mots configurable -->
+        <div class="word-count-section">
+          <div class="theme-header">
+            <span class="setting-label">Nombre de mots par série</span>
+            <span class="word-counter" id="word-count-display">5 mots</span>
+          </div>
+          <div class="word-count-bar">
+            <div class="wc-stepper" role="group" aria-label="Ajuster le nombre de mots">
+              <button type="button" class="wc-btn" id="btn-wc-minus" aria-label="Retirer un mot">−</button>
+              <span class="wc-num" id="wc-num">5</span>
+              <button type="button" class="wc-btn" id="btn-wc-plus" aria-label="Ajouter un mot">+</button>
+            </div>
+            <div class="wc-presets" role="group" aria-label="Préréglages nombre de mots">
+              <button type="button" class="wc-preset" data-count="3">3</button>
+              <button type="button" class="wc-preset active" data-count="5">5</button>
+              <button type="button" class="wc-preset" data-count="8">8</button>
+              <button type="button" class="wc-preset" data-count="10">10</button>
+              <button type="button" class="wc-preset" data-count="15">15</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thème de mots -->
+        <div class="theme-section">
+          <div class="theme-header">
+            <span class="setting-label">Thème des mots</span>
+            <span class="word-counter" id="home-word-count"></span>
+          </div>
+          <div class="chip-row" id="category-chips" role="group" aria-label="Catégorie de mots"></div>
+        </div>
+
+        <div class="home-cta">
+          <button type="button" class="btn btn-gold btn-lg btn-block" id="btn-start-game">
+            Lancer l'Émission Soirée
+          </button>
+          <button type="button" class="rules-link-btn" id="btn-home-rules">
+            Consulter les vraies règles officielles (France 2)
+          </button>
+          <p class="best-record" id="home-record"></p>
+        </div>
+      </section>
+
+      <!-- ==================== ÉCRAN 2 : PASSATION CONFIDENTIELLE ==================== -->
+      <section class="screen" id="screen-handoff" aria-label="Passage du téléphone au donneur">
+        <div class="handoff-card">
+          <span class="phase-kicker" id="handoff-phase">MANCHE 1 · QUALIFICATION</span>
+          <div class="handoff-team-banner" id="handoff-team-banner">
+            <span class="team-dot" id="handoff-team-dot"></span>
+            <h2 id="handoff-team-name">Équipe Bleue</h2>
+          </div>
+
+          <div class="privacy-shield">
+            <div class="shield-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </div>
+            <p class="privacy-title" id="handoff-instruction">Passez le téléphone au Donneur d'indices</p>
+            <p class="privacy-sub" id="handoff-sub">Le Devineur ne doit pas regarder l'écran. Un seul mot d'indice (max 3 par mot) !</p>
+          </div>
+
+          <div class="handoff-meta" id="handoff-meta">
+            <div class="meta-pill">
+              <span class="meta-val" id="handoff-words-num">5</span>
+              <span class="meta-key">mots</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-val" id="handoff-time-num">30 s</span>
+              <span class="meta-key">chrono</span>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-val" id="handoff-pts-num">+1 pt</span>
+              <span class="meta-key">par mot</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-gold btn-lg btn-block" id="btn-reveal-start">
+            Top Chrono · Voir le 1er mot
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== ÉCRAN 3 : PLATEAU MODE SOIRÉE (VOIX HAUTE) ==================== -->
+      <section class="screen" id="screen-play" aria-label="Manche soirée en cours">
+        <div class="play-hud">
+          <div class="hud-left">
+            <span class="hud-team-tag" id="play-team-tag">Équipe Bleue</span>
+            <span class="hud-round-sub" id="play-round-sub">Manche 1</span>
+          </div>
+
+          <div class="timer-ring-wrap" id="timer-wrap" aria-live="off">
+            <svg class="timer-svg" viewBox="0 0 68 68" aria-hidden="true">
+              <circle class="timer-track" cx="34" cy="34" r="29"></circle>
+              <circle class="timer-progress" id="timer-circle" cx="34" cy="34" r="29"></circle>
+            </svg>
+            <span class="timer-digits" id="timer-digits">30</span>
+          </div>
+
+          <div class="hud-right">
+            <button type="button" class="mini-ctrl-btn" id="btn-pause" aria-label="Mettre en pause">
+              <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                <rect x="14" y="4" width="4" height="16" rx="1"/>
+              </svg>
+              <svg id="icon-play" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="word-progress-bar" id="word-progress-bar" aria-label="Progression des mots"></div>
+
+        <div class="password-stage">
+          <div class="password-card" id="password-card">
+            <div class="card-top-bar">
+              <span class="card-index" id="card-index">MOT 1 / 5</span>
+              <span class="card-cat" id="card-category">QUOTIDIEN</span>
+              <button type="button" class="peek-btn" id="btn-mask-word" aria-label="Masquer ou afficher le mot" title="Cacher le mot">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="card-word-wrap">
+              <div class="password-word" id="password-word" aria-live="polite">PARAPLUIE</div>
+              <div class="password-masked hidden" id="password-masked">MOT MASQUÉ</div>
+              <span class="passed-return-tag hidden" id="passed-return-tag">Mot passé · Retour dans la série</span>
+              <div class="forbidden-box" id="forbidden-box" aria-label="Mots interdits les plus proches">
+                <span class="forbidden-title">Mots interdits</span>
+                <div class="forbidden-chips" id="forbidden-chips"></div>
+              </div>
+            </div>
+
+            <!-- Compteur officiel des 3 indices par mot -->
+            <div class="clue-tracker" id="clue-tracker">
+              <span class="clue-label">Indices donnés</span>
+              <div class="clue-dots" id="clue-dots">
+                <span class="clue-dot"></span>
+                <span class="clue-dot"></span>
+                <span class="clue-dot"></span>
+              </div>
+              <button type="button" class="clue-tap-btn" id="btn-use-clue">+1 indice (0/3)</button>
+            </div>
+          </div>
+
+          <div class="pause-overlay hidden" id="pause-overlay">
+            <p class="pause-title">Chrono en pause</p>
+            <p class="pause-sub">Le mot est caché pour éviter toute indiscrétion.</p>
+            <button type="button" class="btn btn-gold" id="btn-resume">Reprendre la manche</button>
+          </div>
+        </div>
+
+        <div class="play-controls">
+          <button type="button" class="action-btn action-found" id="btn-found">
+            <span class="action-icon" aria-hidden="true">✓</span>
+            <span class="action-label">TROUVÉ</span>
+          </button>
+
+          <div class="secondary-actions">
+            <button type="button" class="action-btn action-pass" id="btn-pass">
+              <span class="action-icon" aria-hidden="true">↷</span>
+              <span class="action-label">PASSER</span>
+            </button>
+            <button type="button" class="action-btn action-fault" id="btn-fault">
+              <span class="action-icon" aria-hidden="true">✕</span>
+              <span class="action-label">FAUTE</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ÉCRAN 4 : RÉCAPITULATIF DE MANCHE ==================== -->
+      <section class="screen" id="screen-recap" aria-label="Bilan de la série">
+        <div class="recap-header">
+          <span class="phase-kicker" id="recap-kicker">FIN DE LA SÉRIE</span>
+          <h2 id="recap-headline">4 mots sur 5 trouvés !</h2>
+          <p class="recap-points" id="recap-points">+4 points pour Équipe Bleue</p>
+        </div>
+
+        <p class="recap-hint" id="recap-hint">Une erreur de touche ? Touchez un mot ci-dessous pour corriger son statut avant de valider.</p>
+
+        <ul class="recap-list" id="recap-list"></ul>
+
+        <div class="recap-footer">
+          <button type="button" class="btn btn-gold btn-lg btn-block" id="btn-recap-continue">
+            Valider et continuer
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== ÉCRAN 5 : TABLEAU DES SCORES ==================== -->
+      <section class="screen" id="screen-scoreboard" aria-label="Tableau des scores">
+        <div class="score-header">
+          <span class="phase-kicker" id="score-kicker">CLASSEMENT DU DUEL</span>
+          <h2 id="score-title">Fin de la Manche 1</h2>
+          <p class="score-sub" id="score-subtitle">En Manche 2, les rôles s'inversent et chaque mot compte double !</p>
+        </div>
+
+        <div class="scoreboard-cards">
+          <div class="score-card team-blue" id="score-card-a">
+            <span class="score-team-name" id="score-name-a">Équipe Bleue</span>
+            <span class="score-value" id="score-val-a">0</span>
+            <span class="score-unit">pts</span>
+          </div>
+          <div class="score-card team-red" id="score-card-b">
+            <span class="score-team-name" id="score-name-b">Équipe Rouge</span>
+            <span class="score-value" id="score-val-b">0</span>
+            <span class="score-unit">pts</span>
+          </div>
+        </div>
+
+        <div class="score-next-box" id="score-next-box">
+          <p id="score-next-text">Prochaine étape : Manche 2 (points ×2)</p>
+        </div>
+
+        <div class="recap-footer">
+          <button type="button" class="btn btn-gold btn-lg btn-block" id="btn-score-next">
+            Continuer l'émission
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== ÉCRAN 6 : LA GRANDE FINALE (PYRAMIDE) ==================== -->
+      <section class="screen" id="screen-pyramid" aria-label="La Grande Finale">
+        <div class="pyramid-header">
+          <span class="phase-kicker">LA GRANDE FINALE</span>
+          <h2 id="pyramid-team-name">En Finale !</h2>
+          <p class="pyramid-sub" id="pyramid-sub">5 mots en 60 secondes · 3 indices max par mot.</p>
+        </div>
+
+        <ol class="pyramid-ladder" id="pyramid-ladder"></ol>
+
+        <div class="pyramid-bank-row" id="pyramid-bank-row">
+          <div class="bank-stat">
+            <span class="bank-label">Gains actuels</span>
+            <span class="bank-value" id="pyramid-current-prize">0 €</span>
+          </div>
+          <div class="bank-stat">
+            <span class="bank-label">Palier de sécurité</span>
+            <span class="bank-value safe" id="pyramid-safe-prize">0 €</span>
+          </div>
+        </div>
+
+        <div class="pyramid-actions" id="pyramid-actions">
+          <button type="button" class="btn btn-gold btn-lg btn-block" id="btn-pyramid-play">
+            Tenter le palier 1 000 €
+          </button>
+          <button type="button" class="btn btn-ghost btn-block hidden" id="btn-pyramid-cashout">
+            Sécuriser et repartir avec les gains
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== ÉCRAN 7 : VICTOIRE / FIN DE PARTIE ==================== -->
+      <section class="screen" id="screen-victory" aria-label="Résultat final">
+        <div class="victory-card">
+          <div class="trophy-emblem" aria-hidden="true">★</div>
+          <span class="phase-kicker" id="victory-kicker">FIN DE LA PARTIE</span>
+          <h2 id="victory-title">Bravo !</h2>
+          <div class="victory-prize" id="victory-prize">20 000 €</div>
+          <p class="victory-summary" id="victory-summary"></p>
+
+          <div class="victory-stats" id="victory-stats"></div>
+
+          <div class="victory-actions">
+            <button type="button" class="btn btn-gold btn-lg btn-block" id="btn-rematch">
+              Rejouer une partie
+            </button>
+            <button type="button" class="btn btn-ghost btn-block" id="btn-back-menu">
+              Retour à l'accueil
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALE VRAIES RÈGLES OFFICIELLES (FRANCE 2) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="rules-modal-title">Les Vraies Règles · France 2</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-rules" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-item">
+          <strong>1. La Règle d'Or : 1 seul mot d'indice</strong>
+          <p>Le Donneur lit le Mot de Passe tiré au hasard et prononce <strong>un seul mot</strong> à voix haute pour le faire deviner, sans phrase, sans geste et sans mime. Limite officielle : <strong>3 indices maximum par mot</strong>.</p>
+        </div>
+        <div class="rule-item">
+          <strong>2. Les Fautes officielles (Buzzer = mot brûlé)</strong>
+          <ul class="rule-bullets">
+            <li><strong>Même famille / même racine</strong> : interdit de dire <em>« pluie »</em> pour <em>PARAPLUIE</em> ou <em>« boulanger »</em> pour <em>BOULANGERIE</em>.</li>
+            <li><strong>Mot composé ou plusieurs mots</strong> : interdit de dire <em>« arc-en-ciel »</em> ou deux mots à la suite.</li>
+            <li><strong>Épellation, syllabe, rime directe ou langue étrangère</strong> : strictement interdit.</li>
+          </ul>
+          <p class="rule-note">Si le Donneur commet une faute, appuyez sur <strong>Faute</strong> : le mot est annulé (0 point).</p>
+        </div>
+        <div class="rule-item">
+          <strong>3. Passer et revenir sur un mot</strong>
+          <p>Si le duo bloque, appuyez sur <strong>Passer</strong>. Le mot repart en fin de série et revient automatiquement s'il reste du temps après les autres mots.</p>
+        </div>
+        <div class="rule-item">
+          <strong>4. Le Duel TV (2 équipes) &amp; la Grande Finale</strong>
+          <ul class="rule-bullets">
+            <li><strong>Manche 1</strong> : série de mots en 30 secondes (+1 point par mot trouvé).</li>
+            <li><strong>Manche 2</strong> : les rôles s'inversent (Donneur ↔ Devineur) et chaque mot rapporte <strong>2 points</strong>.</li>
+            <li><strong>Mort Subite</strong> : en cas d'égalité, 3 mots décisifs en 20 secondes départagent les équipes.</li>
+            <li><strong>Grande Finale (Pyramide)</strong> : 5 paliers de <strong>1 000 € à 100 000 €</strong> (3 indices max par mot). Paliers de sécurité à 1 000 € et 20 000 € : entre chaque palier, choisissez de sécuriser ou de tout risquer !</li>
+          </ul>
+        </div>
+        <div class="bank-status-box">
+          <div>
+            <strong>Dictionnaire intégré</strong>
+            <p class="bank-status-text" id="bank-status-text"></p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-used">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./words.js"></script>
+  <script src="./sound.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

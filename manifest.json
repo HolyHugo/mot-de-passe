@@ -1,0 +1,32 @@
+{
+  "name": "Mot de Passe — Mode Soirée",
+  "short_name": "Mot de Passe",
+  "description": "Le jeu télévisé Mot de Passe sur téléphone : mode soirée 100 % tactile à voix haute.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#081428",
+  "theme_color": "#081428",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
