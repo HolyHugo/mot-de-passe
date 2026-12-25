@@ -1134,11 +1134,11 @@ body {
 
 .forbidden-title {
   font-family: var(--font-display);
-  font-size: 0.67rem;
+  font-size: 0.69rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: #a62b2b;
+  color: #dc2626;
 }
 
 .forbidden-chips {
@@ -1150,22 +1150,26 @@ body {
 
 .forbidden-chip {
   font-family: var(--font-display);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #8f1d1d;
-  background: rgba(222, 67, 67, 0.11);
-  border: 1px solid rgba(222, 67, 67, 0.22);
-  padding: 4px 9px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: #dc2626;
+  border: 1px solid #b91c1c;
+  padding: 4px 10px;
   border-radius: 999px;
-  text-decoration: line-through;
-  text-decoration-color: rgba(143, 29, 29, 0.45);
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
 }
 
 .forbidden-fallback {
-  font-size: 0.73rem;
-  font-weight: 600;
-  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 /* Compteur 3 indices */
@@ -2108,4 +2112,164 @@ body {
   margin: 2px 0 0;
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+/* ==================== LIENS ACCUEIL & MODALE LISTE DES MOTS ==================== */
+
+.home-links-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-links-row .rules-link-btn {
+  margin-top: 0;
+}
+
+.links-sep {
+  color: var(--text-subtle);
+  font-weight: 700;
+}
+
+.wordlist-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  overflow: hidden;
+  padding-bottom: 14px;
+}
+
+.wordlist-count-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+.wordlist-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.wl-chips {
+  gap: 5px;
+}
+
+.wl-chips .chip {
+  font-size: 0.73rem;
+  padding: 5px 10px;
+}
+
+.wl-alpha-row {
+  display: flex;
+  gap: 4px;
+  background: rgba(6, 16, 32, 0.65);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.wl-alpha-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 2px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.wl-alpha-btn.active {
+  background: var(--bg-elevated);
+  color: var(--ivory);
+}
+
+.wordlist-scroll {
+  flex: 1;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: rgba(6, 16, 32, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 8px;
+  min-height: 220px;
+}
+
+.wordlist-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wordlist-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(18, 40, 76, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.wordlist-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wordlist-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: 0.03em;
+  color: var(--ivory);
+}
+
+.wl-level-badge {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.wl-level-badge.lvl-1 {
+  background: rgba(23, 179, 112, 0.2);
+  color: #6df2b7;
+}
+
+.wl-level-badge.lvl-2 {
+  background: rgba(234, 185, 73, 0.22);
+  color: var(--gold-bright);
+}
+
+.wl-level-badge.lvl-3 {
+  background: rgba(227, 73, 73, 0.24);
+  color: #ff9c9c;
+}
+
+.wordlist-forbidden {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ff6b6b;
+  line-height: 1.35;
+}
+
+.wordlist-more-btn {
+  margin-top: 8px;
 }
