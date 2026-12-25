@@ -45,6 +45,16 @@
             <line x1="17" y1="9" x2="23" y2="15"/>
           </svg>
         </button>
+        <button type="button" class="icon-btn" id="btn-wordlist" aria-label="Liste complète des mots" title="Liste des mots">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6"/>
+            <line x1="8" y1="12" x2="21" y2="12"/>
+            <line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/>
+            <line x1="3" y1="12" x2="3.01" y2="12"/>
+            <line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+        </button>
         <button type="button" class="icon-btn" id="btn-rules" aria-label="Vraies règles du jeu" title="Règles officielles">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
@@ -171,9 +181,15 @@
           <button type="button" class="btn btn-gold btn-lg btn-block" id="btn-start-game">
             Lancer l'Émission Soirée
           </button>
-          <button type="button" class="rules-link-btn" id="btn-home-rules">
-            Consulter les vraies règles officielles (France 2)
-          </button>
+          <div class="home-links-row">
+            <button type="button" class="rules-link-btn" id="btn-home-wordlist">
+              Voir la liste des mots
+            </button>
+            <span class="links-sep" aria-hidden="true">·</span>
+            <button type="button" class="rules-link-btn" id="btn-home-rules">
+              Règles France 2
+            </button>
+          </div>
           <p class="best-record" id="home-record"></p>
         </div>
       </section>
@@ -459,6 +475,44 @@
           </div>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-used">Réinitialiser</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE LISTE DES MOTS (100 % TACTILE) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-wordlist" role="dialog" aria-modal="true" aria-labelledby="wordlist-modal-title">
+    <div class="modal-sheet wordlist-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="wordlist-modal-title">Liste des mots du jeu</h3>
+          <p class="wordlist-count-sub" id="wordlist-count-sub">0 mots affichés</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-wordlist" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="wordlist-controls">
+        <div class="segmented" id="wl-level-tabs" role="group" aria-label="Filtrer par difficulté">
+          <button type="button" class="seg-btn active" data-wl-level="all">Tous</button>
+          <button type="button" class="seg-btn" data-wl-level="1">Facile</button>
+          <button type="button" class="seg-btn" data-wl-level="2">Classique TV</button>
+          <button type="button" class="seg-btn" data-wl-level="3">Difficile</button>
+        </div>
+
+        <div class="chip-row wl-chips" id="wl-cat-chips" role="group" aria-label="Filtrer par thème"></div>
+
+        <div class="wl-alpha-row" id="wl-alpha-tabs" role="group" aria-label="Filtrer par initiale">
+          <button type="button" class="wl-alpha-btn active" data-alpha="all">A–Z</button>
+          <button type="button" class="wl-alpha-btn" data-alpha="AC">A–C</button>
+          <button type="button" class="wl-alpha-btn" data-alpha="DF">D–F</button>
+          <button type="button" class="wl-alpha-btn" data-alpha="GL">G–L</button>
+          <button type="button" class="wl-alpha-btn" data-alpha="MP">M–P</button>
+          <button type="button" class="wl-alpha-btn" data-alpha="QS">Q–S</button>
+          <button type="button" class="wl-alpha-btn" data-alpha="TZ">T–Z</button>
+        </div>
+      </div>
+
+      <div class="wordlist-scroll" id="wordlist-scroll">
+        <ul class="wordlist-items" id="wordlist-items"></ul>
       </div>
     </div>
   </div>

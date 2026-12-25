@@ -9,10 +9,10 @@
 
   const PYRAMID_LEVELS = [
     { step: 1, amount: 1000, label: '1 000 €', level: 1, diffLabel: 'Accessible', safe: true },
-    { step: 2, amount: 5000, label: '5 000 €', level: 2, diffLabel: 'Intermédiaire', safe: false },
-    { step: 3, amount: 20000, label: '20 000 €', level: 2, diffLabel: 'Confirmé', safe: true },
-    { step: 4, amount: 50000, label: '50 000 €', level: 3, diffLabel: 'Expert', safe: false },
-    { step: 5, amount: 100000, label: '100 000 €', level: 3, diffLabel: 'Légende', safe: false },
+    { step: 2, amount: 5000, label: '5 000 €', level: 1, diffLabel: 'Courant', safe: false },
+    { step: 3, amount: 20000, label: '20 000 €', level: [1, 2], diffLabel: 'Classique TV', safe: true },
+    { step: 4, amount: 50000, label: '50 000 €', level: 2, diffLabel: 'Confirmé', safe: false },
+    { step: 5, amount: 100000, label: '100 000 €', level: [2, 3], diffLabel: 'Sommet', safe: false },
   ];
 
   const TIMER_CIRCUMFERENCE = 2 * Math.PI * 29; // r = 29
@@ -106,7 +106,7 @@
   function getActiveDifficultyLevels() {
     if (config.difficulty === 'easy') return [1];
     if (config.difficulty === 'hard') return [2, 3];
-    return [1, 2, 3];
+    return [1, 2];
   }
 
   function resolveRoundLevel(role, defaultLevel) {
@@ -116,8 +116,9 @@
       if (role === 'stage2' || role === 'pyramid') return 3;
       return [2, 3];
     }
-    // Classique TV
-    if (role === 'duo') return [1, 2];
+    // Classique TV : 100 % grand public (Manche 1 = Facile, Manche 2 & Duo = Facile + Classique TV)
+    if (role === 'stage1') return 1;
+    if (role === 'stage2' || role === 'duo') return [1, 2];
     return defaultLevel;
   }
 
@@ -326,7 +327,7 @@
     // Retour accueil
     $('btn-home').addEventListener('click', returnToHome);
 
-    // Modale règles & réinitialisation historique
+    // Modales règles & liste des mots
     $('btn-rules').addEventListener('click', () => {
       updateWordCounters();
       openModal('modal-rules');
@@ -335,6 +336,8 @@
       updateWordCounters();
       openModal('modal-rules');
     });
+    $('btn-wordlist').addEventListener('click', openWordListModal);
+    $('btn-home-wordlist').addEventListener('click', openWordListModal);
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
@@ -390,6 +393,168 @@
 
   function closeModal(id) {
     $(id).classList.add('hidden');
+  }
+
+  // ================= MODALE LISTE DES MOTS (100 % TACTILE) =================
+  const wlState = {
+    initialized: false,
+    sortedBank: [],
+    level: 'all', // 'all' | '1' | '2' | '3'
+    category: 'all',
+    alpha: 'all', // 'all' | 'AC' | 'DF' | 'GL' | 'MP' | 'QS' | 'TZ'
+    shownLimit: 150,
+  };
+
+  const WL_ALPHA_RANGES = {
+    AC: /^[A-C]/,
+    DF: /^[D-F]/,
+    GL: /^[G-L]/,
+    MP: /^[M-P]/,
+    QS: /^[Q-S]/,
+    TZ: /^[T-Z]/,
+  };
+
+  const WL_LEVEL_LABELS = {
+    1: 'Facile',
+    2: 'Classique TV',
+    3: 'Difficile',
+  };
+
+  function initWordListModal() {
+    if (wlState.initialized) return;
+    wlState.initialized = true;
+
+    wlState.sortedBank = (window.WORD_BANK || [])
+      .slice()
+      .sort((a, b) => a.word.localeCompare(b.word, 'fr'));
+
+    // Boutons de niveau
+    document.querySelectorAll('#wl-level-tabs .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wlState.level = btn.dataset.wlLevel;
+        wlState.shownLimit = 150;
+        document.querySelectorAll('#wl-level-tabs .seg-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        renderWordList(true);
+      });
+    });
+
+    // Puces de thème
+    const catContainer = $('wl-cat-chips');
+    catContainer.innerHTML = '';
+    Object.entries(window.WORD_CATEGORIES || {}).forEach(([key, meta]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (wlState.category === key ? ' active' : '');
+      btn.textContent = meta.short;
+      btn.dataset.wlCat = key;
+      btn.addEventListener('click', () => {
+        wlState.category = key;
+        wlState.shownLimit = 150;
+        catContainer.querySelectorAll('.chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.wlCat === key);
+        });
+        renderWordList(true);
+      });
+      catContainer.appendChild(btn);
+    });
+
+    // Boutons de plage alphabétique
+    document.querySelectorAll('#wl-alpha-tabs .wl-alpha-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wlState.alpha = btn.dataset.alpha;
+        wlState.shownLimit = 150;
+        document.querySelectorAll('#wl-alpha-tabs .wl-alpha-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        renderWordList(true);
+      });
+    });
+  }
+
+  function openWordListModal() {
+    if (round && !round.paused && !round.finished) {
+      togglePartyPause();
+    }
+    initWordListModal();
+    wlState.shownLimit = 150;
+    renderWordList(true);
+    openModal('modal-wordlist');
+  }
+
+  function renderWordList(resetScroll) {
+    const filtered = wlState.sortedBank.filter((item) => {
+      if (wlState.level !== 'all' && String(item.level) !== wlState.level) return false;
+      if (wlState.category !== 'all' && item.category !== wlState.category) return false;
+      if (wlState.alpha !== 'all') {
+        const rx = WL_ALPHA_RANGES[wlState.alpha];
+        if (rx && !rx.test(normalizeKey(item.word))) return false;
+      }
+      return true;
+    });
+
+    $('wordlist-count-sub').textContent = `${filtered.length} mot${filtered.length > 1 ? 's' : ''} · triés de A à Z`;
+
+    const listEl = $('wordlist-items');
+    listEl.innerHTML = '';
+
+    const frag = document.createDocumentFragment();
+    const slice = filtered.slice(0, wlState.shownLimit);
+
+    for (const item of slice) {
+      const li = document.createElement('li');
+      li.className = 'wordlist-row';
+
+      const top = document.createElement('div');
+      top.className = 'wordlist-row-top';
+
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'wordlist-word';
+      wordSpan.textContent = item.word;
+
+      const badge = document.createElement('span');
+      badge.className = `wl-level-badge lvl-${item.level}`;
+      badge.textContent = WL_LEVEL_LABELS[item.level] || 'TV';
+
+      top.appendChild(wordSpan);
+      top.appendChild(badge);
+      li.appendChild(top);
+
+      const forbidden =
+        typeof window.getForbiddenWords === 'function'
+          ? window.getForbiddenWords(item.word)
+          : [];
+      if (forbidden.length > 0) {
+        const fEl = document.createElement('span');
+        fEl.className = 'wordlist-forbidden';
+        fEl.textContent = `Interdits : ${forbidden.join(' · ')}`;
+        li.appendChild(fEl);
+      }
+
+      frag.appendChild(li);
+    }
+
+    if (filtered.length > wlState.shownLimit) {
+      const remaining = filtered.length - wlState.shownLimit;
+      const moreLi = document.createElement('li');
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'btn btn-ghost btn-sm btn-block wordlist-more-btn';
+      moreBtn.textContent = `Afficher la suite (+${Math.min(150, remaining)} sur ${remaining} restants)`;
+      moreBtn.addEventListener('click', () => {
+        wlState.shownLimit += 150;
+        renderWordList(false);
+      });
+      moreLi.appendChild(moreBtn);
+      frag.appendChild(moreLi);
+    }
+
+    listEl.appendChild(frag);
+    if (resetScroll) {
+      const scroller = $('wordlist-scroll');
+      if (scroller) scroller.scrollTop = 0;
+    }
   }
 
   // ================= DÉMARRAGE D'UNE PARTIE =================
